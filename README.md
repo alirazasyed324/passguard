@@ -1,35 +1,70 @@
 ﻿# PassGuard
 
-PassGuard is a simple command-line password strength checker written in Python.
+Password strength analyzer and breach checker built in Python.
 
 ## Features
-- Hides password input in the terminal using `getpass`.
-- Evaluates password length, lowercase letters, uppercase letters, digits, and symbols.
-- Gives a score out of 6, a rating (`Weak`, `Medium`, or `Strong`), and improvement tips.
+- Shannon entropy estimation (`estimate_entropy`)
+- Password rule checks and weak pattern detection (keyboard sequences, repeated characters, years)
+- Local `common.txt` dictionary check
+- Have I Been Pwned (HIBP) range check using SHA-1 and **k-anonymity** (only the first 5 hash characters are sent over the network)
+- Graceful handling of network timeouts and offline errors
 
-## Setup and Usage
-1. Activate the virtual environment:
-   ```powershell
-   .venv\Scripts\Activate.ps1
-python passguard.py
-Get-Content README.md
-Get-Content README.md
-@'
+## Run Tests
+```bash
+python -m pytest -Set-Content -Path .\README.md -Encoding utf8 -Value @'
 # PassGuard
 
-PassGuard is a command-line password strength checker written in Python that evaluates password strength and suggests how to make it stronger.
+Password strength analyzer and breach checker built in Python.
 
 ## Features
-- Hides password input in the terminal using `getpass.getpass()` without printing or saving the password.
-- Scores password length, lowercase letters, uppercase letters, digits, and symbols.
-- Outputs a score out of 6, a rating (`Weak`, `Medium`, or `Strong`), and tips for missing rules.
+- Shannon entropy estimation (`estimate_entropy`)
+- Password rule checks and weak pattern detection (keyboard sequences, repeated characters, years)
+- Local `common.txt` dictionary check
+- Have I Been Pwned (HIBP) range check using SHA-1 and **k-anonymity** (only the first 5 hash characters are sent over the network)
+- Graceful handling of network timeouts and offline errors
 
-## Usage
-1. Activate the virtual environment:
-   `.venv\Scripts\Activate.ps1`
-2. Run the program:
-   `python passguard.py`
-3. Enter a sample password at the hidden prompt and press **Enter**.
+## Run Tests
+```bash
+python -m pytest -Set-Content -Path .\README.md -Encoding utf8 -Value @'
+# PassGuard
 
-## Legal and Ethical Notice
-Scanning, testing, or attacking systems or accounts you do not own or do not have explicit written permission to test is illegal. This project runs locally on your own machine and is intended strictly for educational use and testing sample passwords.
+Password strength analyzer and breach checker built in Python.
+
+## Features
+- Shannon entropy estimation (`estimate_entropy`)
+- Password rule checks and weak pattern detection (keyboard sequences, repeated characters, years)
+- Local `common.txt` dictionary check
+- Have I Been Pwned (HIBP) range check using SHA-1 and **k-anonymity** (only the first 5 hash characters are sent over the network)
+- Graceful handling of network timeouts and offline errors
+
+## Run Tests
+```bash
+python -m pytest Set-Content -Path .\README.md -Encoding utf8 -Value @'
+# PassGuard
+
+Password strength analyzer and breach checker built in Python.
+
+## Features
+- Shannon entropy estimation (`estimate_entropy`)
+- Password rule checks and weak pattern detection (keyboard sequences, repeated characters, years)
+- Local `common.txt` dictionary check
+- Have I Been Pwned (HIBP) range check using SHA-1 and **k-anonymity** (only the first 5 hash characters are sent over the network)
+- Graceful handling of network timeouts and offline errors
+
+## Run Tests
+```bash
+python -m pytest -v
+Set-Content -Path .\README.md -Encoding utf8 -Value @'
+# PassGuard
+
+Password strength analyzer and breach checker built in Python.
+
+## Features
+- Shannon entropy estimation (`estimate_entropy`)
+- Password rule checks and weak pattern detection (keyboard sequences, repeated characters, years)
+- Local `common.txt` dictionary check
+- Have I Been Pwned (HIBP) range check using SHA-1 and **k-anonymity** (only the first 5 hash characters are sent over the network)
+- Graceful handling of network timeouts and offline errors
+
+## Run Tests
+`python -m pytest -v`

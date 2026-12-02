@@ -1,4 +1,4 @@
-import getpass
+﻿import getpass
 import math
 import re
 from pathlib import Path
@@ -180,3 +180,54 @@ def main():
 
 if __name__ == "__main__":
   main()
+
+import hashlib
+import requests
+
+HIBP_RANGE_URL = "https://api.pwnedpasswords.com/range/{}"
+
+
+def sha1_upper(pw: str) -> str:
+    return hashlib.sha1(pw.encode("utf-8")).hexdigest().upper()
+
+
+def fetch_pwned_range(prefix: str, timeout: float = 5.0) -> str:
+    url = HIBP_RANGE_URL.format(prefix.upper())
+    response = requests.get(
+        url,
+        headers={"Add-Padding": "true", "User-Agent": "PassGuard-CLI"},
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return response.text
+
+
+def parse_breach_count(response_text: str, suffix: str) -> int:
+    target = suffix.upper()
+    for line in response_text.splitlines():
+        if ":" not in line:
+            continue
+        hash_suffix, count_str = line.strip().split(":", 1)
+        if hash_suffix.strip().upper() == target:
+            try:
+                return int(count_str.strip())
+            except ValueError:
+                return 0
+    return 0
+
+
+def check_pwned_password(pw: str, fetcher=fetch_pwned_range, timeout: float = 5.0):
+    """Returns (breach_count, error_message)."""
+    if not pw:
+        return 0, None
+
+    digest = sha1_upper(pw)
+    prefix, suffix = digest[:5], digest[5:]
+
+    try:
+        body = fetcher(prefix, timeout=timeout)
+    except requests.RequestException:
+        return None, "Could not check breach database (offline or request timed out)."
+
+    count = parse_breach_count(body, suffix)
+    return count, None

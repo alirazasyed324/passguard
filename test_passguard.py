@@ -48,3 +48,37 @@ def test_strong_password():
     assert rating == "Strong"
     assert tips == []
     assert entropy > 80
+
+
+from unittest.mock import patch
+import requests
+from passguard import check_pwned_password, sha1_upper
+
+
+def test_breached_password_uses_only_5_char_prefix():
+    pw = "password"
+    full_hash = sha1_upper(pw)
+    prefix, suffix = full_hash[:5], full_hash[5:]
+
+    sample_body = f"{suffix}:12345\r\nOTHERHASH1234567890ABCDEF1234567890A:9\r\n"
+
+    with patch("passguard.requests.get") as mock_get:
+        mock_resp = mock_get.return_value
+        mock_resp.text = sample_body
+        mock_resp.raise_for_status.return_value = None
+
+        count, err = check_pwned_password(pw)
+
+        assert err is None
+        assert count == 12345
+        called_url = mock_get.call_args[0][0]
+        assert called_url.endswith(f"/range/{prefix}")
+        assert full_hash not in called_url
+
+
+def test_offline_or_timeout_returns_friendly_error():
+    with patch("passguard.requests.get", side_effect=requests.Timeout("timed out")):
+        count, err = check_pwned_password("SafePass123!")
+        assert count is None
+        assert err is not None
+        assert "offline" in err.lower() or "timed out" in err.lower()
