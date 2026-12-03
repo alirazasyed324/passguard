@@ -82,3 +82,25 @@ def test_offline_or_timeout_returns_friendly_error():
         assert count is None
         assert err is not None
         assert "offline" in err.lower() or "timed out" in err.lower()
+
+
+from unittest.mock import patch
+from passguard import analyze_password_and_breach, generate_passphrase
+
+
+def test_generate_passphrase_respects_word_count_and_separator():
+    phrase = generate_passphrase(num_words=4, separator="-", capitalize=True, add_number=False)
+    parts = phrase.split("-")
+    assert len(parts) == 4
+    assert all(p.istitle() for p in parts)
+
+
+def test_analyze_password_and_breach_mocked():
+    with patch("passguard.requests.get") as mock_get:
+        mock_resp = mock_get.return_value
+        mock_resp.text = ""
+        mock_resp.raise_for_status.return_value = None
+
+        res = analyze_password_and_breach("Correct-Horse-Battery-Staple99")
+        assert res["breach_error"] is None
+        assert res["breach_count"] == 0

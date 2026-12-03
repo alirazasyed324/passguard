@@ -231,3 +231,84 @@ def check_pwned_password(pw: str, fetcher=fetch_pwned_range, timeout: float = 5.
 
     count = parse_breach_count(body, suffix)
     return count, None
+
+
+import secrets
+
+DEFAULT_WORDLIST = [
+    "amber", "anchor", "atlas", "aurora", "badger", "basalt", "beacon", "breeze",
+    "canyon", "cedar", "cipher", "cobalt", "comet", "compass", "coral", "crest",
+    "delta", "drift", "eagle", "ember", "falcon", "fern", "fjord", "flare",
+    "flint", "forest", "frost", "galaxy", "garnet", "glacier", "granite", "harbor",
+    "hawk", "horizon", "ivory", "jade", "kestrel", "lagoon", "lantern", "lark",
+    "maple", "meadow", "meteor", "monolith", "nebula", "oasis", "obsidian", "onyx",
+    "orbit", "osprey", "pebble", "phoenix", "pine", "prism", "quartz", "raven",
+    "reef", "ridge", "river", "robin", "saffron", "quartzite", "summit", "tempest",
+    "timber", "topaz", "valley", "velvet", "vortex", "willow", "zenith", "zephyr",
+]
+
+
+def generate_passphrase(
+    num_words: int = 4,
+    separator: str = "-",
+    words: list[str] | None = None,
+    capitalize: bool = True,
+    add_number: bool = True,
+) -> str:
+    """Generate a cryptographically strong passphrase using secrets.choice."""
+    if num_words < 1:
+        raise ValueError("num_words must be at least 1")
+
+    pool = [w.strip() for w in (words or DEFAULT_WORDLIST) if w and w.strip()]
+    if not pool:
+        pool = DEFAULT_WORDLIST
+
+    chosen = [secrets.choice(pool) for _ in range(num_words)]
+    if capitalize:
+        chosen = [w.capitalize() for w in chosen]
+
+    if add_number:
+        digit = str(secrets.randbelow(90) + 10)
+        chosen[-1] = f"{chosen[-1]}{digit}"
+
+    return separator.join(chosen)
+
+
+def analyze_password_and_breach(
+    pw: str,
+    fetcher=fetch_pwned_range,
+    timeout: float = 5.0,
+) -> dict:
+    """Analyze password strength/entropy and check HIBP breaches without logging pw."""
+    breach_count, breach_error = check_pwned_password(pw, fetcher=fetcher, timeout=timeout)
+
+    result = {
+        "breach_count": breach_count,
+        "breach_error": breach_error,
+        "entropy": None,
+        "strength": None,
+        "feedback": [],
+    }
+
+    for fn_name in ("evaluate_password", "check_password_strength", "assess_password"):
+        fn = globals().get(fn_name)
+        if callable(fn):
+            try:
+                out = fn(pw)
+                if isinstance(out, dict):
+                    result["strength"] = out.get("strength") or out.get("rating") or out.get("label")
+                    result["entropy"] = out.get("entropy") or out.get("entropy_bits")
+                    if isinstance(out.get("feedback"), list):
+                        result["feedback"] = out["feedback"]
+                elif isinstance(out, tuple):
+                    if len(out) >= 1:
+                        result["strength"] = out[0]
+                    if len(out) >= 2:
+                        result["entropy"] = out[1]
+                    if len(out) >= 3 and isinstance(out[2], list):
+                        result["feedback"] = out[2]
+                break
+            except Exception:
+                pass
+
+    return result
